@@ -60,6 +60,14 @@ check blocked 'git commit -m "a; b" && git push'
 check blocked "git status
 git log"
 check blocked 'ls a;ls b'
+check blocked 'gh pr view 1 --repo o/r --json state --jq "{state, checks: [.statusCheckRollup[] | {name}]}"'
+check blocked "gh pr view 1 --json state --jq '{state}'"
+check blocked "gh run list --json name -q '.[] | {name}'"
+check blocked "gh pr view 1 --json state --jq='{state}'"
+check blocked 'gh pr view 1 --json state --jq {state}'
+check blocked 'gh pr view 1 --json title --jq ".title == \"a\" | {a: .}"'
+check blocked "gh pr view 1 --json state --jq '
+{state}'"
 
 check allowed 'python3 scripts/check.py'
 check allowed 'python3 -I scripts/check.py'
@@ -86,6 +94,12 @@ check allowed 'git commit -m "first line
 
 second paragraph"'
 check allowed "grep -E 'a|b' file.txt"
+check allowed 'gh pr view 1 --repo o/r --json state,mergeable,statusCheckRollup'
+check allowed 'gh pr view 1 --json state --jq .state'
+check allowed "gh pr view 1 --json state -q '.state' --repo o/r"
+check allowed 'gh issue create --title "gh --jq {a} asks" --body-file body.md'
+check allowed 'git commit -m "gh pr view --jq {state} is turned away"'
+check allowed 'grep -q "{" file.json'
 check allowed 'git status
 '
 

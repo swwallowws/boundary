@@ -35,6 +35,8 @@ settings-reference.md.
    `deno eval`, `bun -e`): the hook turns both away.
    - `gh api repos/...` prompts too: the checker reads the endpoint as a path it cannot verify.
      For GitHub metadata use `gh repo view`, `gh run list` or a script that calls `gh api`.
+   - No curly braces in a `gh` command's `--jq` filter: they make it ask even when an allow rule
+     covers the command. Leave the filter out and read the JSON. The hook turns these away.
 5. **Commit messages:** one `git commit` call with one `-m "..."` flag per paragraph.
 6. **Never edit permission settings, `.claude/` settings files, git hooks or CLAUDE.md on your
    own.** Those changes come from the user. Never push or use `--no-verify` without being asked.
