@@ -61,4 +61,10 @@ fi
 if printf '%s' "$bare" | sed -E $'s/\001+$//' | grep -q $'\001'; then
   refuse "commands on separate lines (send each as its own Bash call)."
 fi
+# Curly braces in a gh command's --jq filter make it ask even when an allow rule covers the
+# command. gh and its --jq are looked for outside quotes, so a message that names them passes.
+if printf '%s' "$bare" | grep -Eq '(^|[;&|(])[[:space:]]*([^[:space:]]*/)?gh[[:space:]](.*[[:space:]])?(--jq|-q)([[:space:]=]|$)' &&
+  printf '%s' "$command" | tr '\n' '\001' | grep -Eq "[[:space:]](--jq|-q)[[:space:]=]*('[^']*[{]|\"([^\"\\\\]|\\\\.)*[{]|[^[:space:]'\"]*[{])"; then
+  refuse "curly braces in a gh --jq filter (leave the filter out and read the JSON, or use one without braces)."
+fi
 exit 0
